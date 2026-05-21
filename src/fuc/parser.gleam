@@ -474,7 +474,7 @@ fn parse_update(blob: String) -> Result(ArchiveUpdate, Error) {
         Ok(#(author_section, title_section)) ->
           case
             regexp.from_string(
-              "\\Q (http\\Es?\\Q://archiveofourown.org/users/\\E\\S+\\)",
+              " \\(https?:\\/\\/archiveofourown\\.org\\/users\\/\\S+\\)",
             )
           {
             Ok(re) -> {
@@ -487,15 +487,17 @@ fn parse_update(blob: String) -> Result(ArchiveUpdate, Error) {
                 "new work:" | "backdated work:" ->
                   parse_update_work(rest, authors)
                 "new chapter of " <> title_and_len -> {
-                  case regexp.from_string(" \\(\\d+ words\\):\\Z") {
+                  case regexp.from_string(" \\(\\d+ words\\):$") {
                     Ok(re) -> {
                       regexp.replace(re, title_and_len, "")
                       |> string.trim
                       |> strip_quotes
                       |> parse_update_chapter(rest, _, authors)
                     }
-                    Error(_) ->
-                      Error(ParseError("Unable to construct word count regex"))
+                    Error(e) ->
+                      Error(ParseError(
+                        "Unable to construct word count regex: " <> e.error,
+                      ))
                   }
                 }
                 line ->
@@ -507,7 +509,9 @@ fn parse_update(blob: String) -> Result(ArchiveUpdate, Error) {
                   ))
               }
             }
-            Error(_) -> ParseError("Unable to construct author regex") |> Error
+            Error(e) ->
+              ParseError("Unable to construct author regex: " <> e.error)
+              |> Error
           }
         Error(Nil) ->
           ParseError(
@@ -725,14 +729,15 @@ fn extract_authors(
     ["by " <> authors, "", ..rest] ->
       case
         regexp.from_string(
-          "\\Q (http\\Es?\\Q://archiveofourown.org/users/\\E\\S+\\)",
+          " \\(https?:\\/\\/archiveofourown\\.org\\/users\\/\\S+\\)",
         )
       {
         Ok(re) ->
           regexp.replace(re, authors, "")
           |> set_authors(builder, _)
           |> result.try(fn(b) { next(b, rest) })
-        Error(_) -> ParseError("Unable to construct author regex") |> Error
+        Error(e) ->
+          ParseError("Unable to construct author regex: " <> e.error) |> Error
       }
     ["", ..rest] -> next(builder, rest)
     [first, ..] ->

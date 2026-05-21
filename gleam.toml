@@ -1,5 +1,6 @@
 name = "fuc"
 version = "1.0.0"
+target = "javascript"
 
 # Fill out these fields if you intend to generate HTML documentation or publish
 # your project to the Hex package manager.
@@ -31,3 +32,12 @@ envoy = ">= 1.2.0 and < 2.0.0"
 
 [dev-dependencies]
 gleeunit = ">= 1.0.0 and < 2.0.0"
+simplifile = ">= 2.4.0 and < 3.0.0"
+
+[javascript]
+typescript_declarations = true
+runtime = "deno"
+
+[javascript.deno]
+allow_env = true
+allow_read = ["gleam.toml", "./build", "./test"]

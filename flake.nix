@@ -13,8 +13,7 @@
         default = pkgs.mkShell {
           packages = with pkgs; [
             gleam
-            beamPackages.erlang
-            beamPackages.rebar3
+            deno
             litecli
           ];
         };

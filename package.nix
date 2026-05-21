@@ -4,10 +4,10 @@
   gleam,
   beamMinimalPackages,
   makeWrapper,
+  deno,
 }:
 let
   inherit (beamMinimalPackages)
-    rebar3WithPlugins
     fetchHex
     ;
 
@@ -42,15 +42,12 @@ stdenv.mkDerivation {
     gleam
     erlang
     makeWrapper
-    (rebar3WithPlugins {
-      plugins = with beamMinimalPackages; [ pc ];
-    })
   ];
 
   # We don't strictly need this here but it is semantically correct
   # to include it
   buildInputs = [
-    erlang
+    deno
   ];
 
   configurePhase = ''
@@ -78,7 +75,7 @@ stdenv.mkDerivation {
     runHook preBuild
 
     export REBAR_CACHE_DIR="$TMP/rebar-cache"
-    gleam export erlang-shipment
+    gleam build
           
     runHook postBuild
   '';
