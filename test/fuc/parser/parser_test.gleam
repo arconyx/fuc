@@ -1,8 +1,37 @@
 import fuc/parser
+import gleam/int
+import gleam/io
 import gleam/option.{None, Some}
+import gleam/time/duration
+import gleam/time/timestamp
 import simplifile
 
 const data_path = "./test/fuc/parser/data/"
+
+fn timed_parser(body: String) {
+  let start = timestamp.system_time()
+  let result = parser.parse_updates_from_email(body)
+  let end = timestamp.system_time()
+  case result {
+    Ok(_) -> {
+      let elapsed_ms =
+        timestamp.difference(start, end) |> duration.to_milliseconds()
+      case elapsed_ms > 4 {
+        True -> {
+          io.println(
+            "\nSlow parsing detected ("
+            <> int.to_string(elapsed_ms)
+            <> "ms). Email:\n"
+            <> body,
+          )
+        }
+        False -> Nil
+      }
+    }
+    _ -> Nil
+  }
+  result
+}
 
 /// Tests parse_updates_from_email on an email containing a single chapter
 pub fn parse_updates_from_email_single_chapter_test() {
@@ -27,7 +56,7 @@ pub fn parse_updates_from_email_single_chapter_test() {
   let assert Ok(body) =
     simplifile.read(data_path <> "email_body_single_chapter.txt")
 
-  let assert Ok(updates) = parser.parse_updates_from_email(body)
+  let assert Ok(updates) = timed_parser(body)
 
   let assert [update] = updates
   assert expected == update
@@ -56,7 +85,7 @@ pub fn parse_updates_from_email_single_chapter_two_test() {
   let assert Ok(body) =
     simplifile.read(data_path <> "email_body_single_chapter_two.txt")
 
-  let assert Ok(updates) = parser.parse_updates_from_email(body)
+  let assert Ok(updates) = timed_parser(body)
 
   let assert [update] = updates
   assert expected == update
@@ -84,7 +113,7 @@ pub fn parse_updates_from_email_single_chapter_three_test() {
   let assert Ok(body) =
     simplifile.read(data_path <> "email_body_single_chapter_three.txt")
 
-  let assert Ok(updates) = parser.parse_updates_from_email(body)
+  let assert Ok(updates) = timed_parser(body)
 
   let assert [update] = updates
   assert expected == update
@@ -114,7 +143,7 @@ pub fn parse_updates_from_email_single_chapter_with_chap_summary_test() {
       data_path <> "email_body_single_chapter_with_chap_summary.txt",
     )
 
-  let assert Ok(updates) = parser.parse_updates_from_email(body)
+  let assert Ok(updates) = timed_parser(body)
 
   let assert [update] = updates
   assert expected == update
@@ -142,7 +171,7 @@ pub fn parse_updates_from_email_single_chapter_partial_one_test() {
   let assert Ok(body) =
     simplifile.read(data_path <> "email_body_single_chapter_partial_one.txt")
 
-  let assert Ok(updates) = parser.parse_updates_from_email(body)
+  let assert Ok(updates) = timed_parser(body)
 
   let assert [update] = updates
   assert expected == update
@@ -170,7 +199,7 @@ pub fn parse_updates_from_email_single_chapter_partial_two_test() {
   let assert Ok(body) =
     simplifile.read(data_path <> "email_body_single_chapter_partial_two.txt")
 
-  let assert Ok(updates) = parser.parse_updates_from_email(body)
+  let assert Ok(updates) = timed_parser(body)
 
   let assert [update] = updates
   assert expected == update
@@ -198,7 +227,7 @@ pub fn parse_updates_from_email_single_chapter_partial_three_test() {
   let assert Ok(body) =
     simplifile.read(data_path <> "email_body_single_chapter_partial_three.txt")
 
-  let assert Ok(updates) = parser.parse_updates_from_email(body)
+  let assert Ok(updates) = timed_parser(body)
 
   let assert [update] = updates
   assert expected == update
@@ -226,7 +255,7 @@ pub fn parse_updates_from_email_single_chapter_partial_four_test() {
   let assert Ok(body) =
     simplifile.read(data_path <> "email_body_single_chapter_partial_four.txt")
 
-  let assert Ok(updates) = parser.parse_updates_from_email(body)
+  let assert Ok(updates) = timed_parser(body)
 
   let assert [update] = updates
   assert expected == update
@@ -244,7 +273,7 @@ pub fn parse_updates_from_email_single_chapter_sparse_test() {
   let assert Ok(body) =
     simplifile.read(data_path <> "email_body_single_chapter_sparse.txt")
 
-  let assert Ok(updates) = parser.parse_updates_from_email(body)
+  let assert Ok(updates) = timed_parser(body)
 
   let assert [update] = updates
   assert expected == update
@@ -262,7 +291,7 @@ pub fn parse_updates_from_email_single_chapter_sparse_two_test() {
   let assert Ok(body) =
     simplifile.read(data_path <> "email_body_single_chapter_sparse_two.txt")
 
-  let assert Ok(updates) = parser.parse_updates_from_email(body)
+  let assert Ok(updates) = timed_parser(body)
 
   let assert [update] = updates
   assert expected == update
@@ -309,8 +338,7 @@ pub fn parse_updates_from_email_multiple_test() {
 
   let assert Ok(body) = simplifile.read(data_path <> "email_body_multiple.txt")
 
-  let assert Ok([update1, update2, update3]) =
-    parser.parse_updates_from_email(body)
+  let assert Ok([update1, update2, update3]) = timed_parser(body)
   assert expected1 == update1
   assert expected2 == update2
   assert expected3 == update3
@@ -332,7 +360,7 @@ pub fn parse_updates_from_email_new_work_test() {
 
   let assert Ok(body) = simplifile.read(data_path <> "email_body_new_work.txt")
 
-  let assert Ok(updates) = parser.parse_updates_from_email(body)
+  let assert Ok(updates) = timed_parser(body)
 
   let assert [update] = updates
   assert expected == update
