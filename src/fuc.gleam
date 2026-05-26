@@ -71,3 +71,13 @@ fn email_raw_stream(email: Email) -> Result(ReadableStreamReader, String)
 /// but I assume it is a non-negative integer number of bytes.
 @external(javascript, "./fuc_ffi.mjs", "email_raw_size")
 fn email_raw_size(email: Email) -> Int
+
+/// Log errors using JS's `console.error()`
+/// 
+/// Strictly speaking we can pass any JS value to this function but for
+/// Gleam's sake we'll say only strings.
+/// 
+/// ### See also
+/// - https://developer.mozilla.org/en-US/docs/Web/API/console/error_static
+@external(javascript, "./fuc_ffi.mjs", "error")
+fn log_error(data: String) -> Nil

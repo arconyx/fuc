@@ -11,3 +11,7 @@ export function email_raw_stream(email) {
 export function email_raw_size(email) {
     return email.rawSize
 }
+
+export function error(data) {
+    console.error(data)
+}
