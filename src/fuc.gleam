@@ -34,6 +34,17 @@ pub type Request
 /// - https://developers.cloudflare.com/workers/runtime-apis/response/
 pub type Response
 
+/// A ReadableStreamReader streams chunks of bytes to the user.
+/// 
+/// This is created by calling `getReader()` on the `ReadableStream`
+/// of the raw email contents provided in the cloudflare `Email` object.
+/// This is technically a `ReadableStreamDefaultReader`.
+/// 
+/// - https://developers.cloudflare.com/workers/runtime-apis/streams/readablestream/
+/// - https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream
+/// - https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream/getReader
+pub type ReadableStreamReader
+
 pub fn handle_email(email: Email, env: Environment, ctx: Context) -> Nil {
   todo
 }
@@ -45,3 +56,18 @@ pub fn handle_request(
 ) -> Response {
   todo
 }
+
+/// Get the raw email contents as a reader over a byte stream.
+/// 
+/// This locks the stream to the reader and thus at most one reader
+/// can exist at a time. Calling this function repeatedly will error
+/// until the lock is released.
+@external(javascript, "./fuc_ffi.mjs", "email_raw_stream")
+fn email_raw_stream(email: Email) -> Result(ReadableStreamReader, String)
+
+/// Return the size of the raw email.
+/// 
+/// Cloudflare doesn't specify what exactly this is beyond 'number'
+/// but I assume it is a non-negative integer number of bytes.
+@external(javascript, "./fuc_ffi.mjs", "email_raw_size")
+fn email_raw_size(email: Email) -> Int
