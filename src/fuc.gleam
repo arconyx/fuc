@@ -45,6 +45,14 @@ pub type Response
 /// - https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream/getReader
 pub type ReadableStreamReader
 
+/// A SizedSteam is a ReadableStream(Reader) where we know the length
+/// of the content that will be streamed. It tracks the amount read.
+pub type SizedStream {
+  PendingStream(reader: ReadableStreamReader, expected_size: Int)
+  ActiveStream(reader: ReadableStreamReader, expected_size: Int, size_read: Int)
+  CompletedStream
+}
+
 pub fn handle_email(email: Email, env: Environment, ctx: Context) -> Nil {
   todo
 }
@@ -81,3 +89,13 @@ fn email_raw_size(email: Email) -> Int
 /// - https://developer.mozilla.org/en-US/docs/Web/API/console/error_static
 @external(javascript, "./fuc_ffi.mjs", "error")
 fn log_error(data: String) -> Nil
+
+fn get_email_stream(email: Email) -> Result(SizedStream, Nil) {
+  case email_raw_stream(email) {
+    Ok(stream) -> email_raw_size(email) |> PendingStream(stream, _) |> Ok
+    Error(msg) -> {
+      log_error("Unable to create email stream reader: " <> msg)
+      Error(Nil)
+    }
+  }
+}
