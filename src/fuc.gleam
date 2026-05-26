@@ -76,3 +76,5 @@ fn email_stream(email: Email) -> Result(ReadableStreamReader(String), String)
 @external(javascript, "./fuc_ffi.mjs", "error")
 fn log_error(data: String) -> Nil
 
+@external(javascript, "./fuc_ffi.mjs", "read_from_stream")
+fn read_from_stream(stream: ReadableStreamReader(a), then: fn(a) -> Nil) -> Nil
