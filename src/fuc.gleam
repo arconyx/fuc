@@ -34,24 +34,17 @@ pub type Request
 /// - https://developers.cloudflare.com/workers/runtime-apis/response/
 pub type Response
 
-/// A ReadableStreamReader streams chunks of bytes to the user.
+/// A ReadableStreamReader streams chunks of data to the user.
 /// 
-/// This is created by calling `getReader()` on the `ReadableStream`
-/// of the raw email contents provided in the cloudflare `Email` object.
-/// This is technically a `ReadableStreamDefaultReader`.
+/// This is technically a `ReadableStreamDefaultReader` because we call
+/// getReader in the JS FFI.
+/// 
+/// The `data` type parameter gives the type of data being returned.
 /// 
 /// - https://developers.cloudflare.com/workers/runtime-apis/streams/readablestream/
 /// - https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream
 /// - https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream/getReader
-pub type ReadableStreamReader
-
-/// A SizedSteam is a ReadableStream(Reader) where we know the length
-/// of the content that will be streamed. It tracks the amount read.
-pub type SizedStream {
-  PendingStream(reader: ReadableStreamReader, expected_size: Int)
-  ActiveStream(reader: ReadableStreamReader, expected_size: Int, size_read: Int)
-  CompletedStream
-}
+pub type ReadableStreamReader(data)
 
 pub fn handle_email(email: Email, env: Environment, ctx: Context) -> Nil {
   todo
@@ -65,20 +58,13 @@ pub fn handle_request(
   todo
 }
 
-/// Get the raw email contents as a reader over a byte stream.
+/// Get the raw email contents as a stream of utf-8 data.
 /// 
 /// This locks the stream to the reader and thus at most one reader
 /// can exist at a time. Calling this function repeatedly will error
 /// until the lock is released.
-@external(javascript, "./fuc_ffi.mjs", "email_raw_stream")
-fn email_raw_stream(email: Email) -> Result(ReadableStreamReader, String)
-
-/// Return the size of the raw email.
-/// 
-/// Cloudflare doesn't specify what exactly this is beyond 'number'
-/// but I assume it is a non-negative integer number of bytes.
-@external(javascript, "./fuc_ffi.mjs", "email_raw_size")
-fn email_raw_size(email: Email) -> Int
+@external(javascript, "./fuc_ffi.mjs", "email_text_stream")
+fn email_stream(email: Email) -> Result(ReadableStreamReader(String), String)
 
 /// Log errors using JS's `console.error()`
 /// 
@@ -90,12 +76,3 @@ fn email_raw_size(email: Email) -> Int
 @external(javascript, "./fuc_ffi.mjs", "error")
 fn log_error(data: String) -> Nil
 
-fn get_email_stream(email: Email) -> Result(SizedStream, Nil) {
-  case email_raw_stream(email) {
-    Ok(stream) -> email_raw_size(email) |> PendingStream(stream, _) |> Ok
-    Error(msg) -> {
-      log_error("Unable to create email stream reader: " <> msg)
-      Error(Nil)
-    }
-  }
-}
