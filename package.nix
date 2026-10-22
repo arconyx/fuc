@@ -77,7 +77,7 @@ stdenv.mkDerivation (finalAttrs: {
   gleamDeps =
     mkGleamDeps "${finalAttrs.pname}-${finalAttrs.version}" finalAttrs.src
       finalAttrs.gleamDepsHash;
-  gleamDepsHash = "sha256-tQG2vdNBIwArJpnPU9WKkp9xlotPonm6DflfdTBhXpA=";
+  gleamDepsHash = "sha256-3ISMnJGVa10A5IFauZzgzNcV1XL1axoOz2jP9bESRGk=";
 
   strictDeps = true;
   __structuredAttrs = true;
