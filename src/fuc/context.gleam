@@ -1,8 +1,5 @@
 import fuc/database/database
 import fuc/env
-import fuc/maw
-import fuc/rate_limiter
-import gleam/erlang/process
 import gleam/int
 import gleam/result
 import gleam/string
@@ -23,7 +20,6 @@ pub type ContextError {
 }
 
 /// Context for server invocation
-/// `oauth_client` supplies the id and secret for Google OAuth
 /// `address` is the public facing address for the site, including protocol
 /// and port and subfolder (if necessary)
 /// e.g. https://thehivemind.gay:3000/fuq
@@ -33,19 +29,11 @@ pub type ContextError {
 /// `ao3_label` is the id of the gmail label used to flag relevant emails
 pub type Context {
   Context(
-    oauth_client: OAuthClient,
     address: String,
     port: Int,
     database_connection: sqlight.Connection,
     ao3_label: String,
-    rate_limiter: process.Name(rate_limiter.Message),
-    maw: process.Name(maw.Message),
   )
-}
-
-/// Basic abstraction for oauth client information
-pub type OAuthClient {
-  OAuthClient(id: String, secret: String)
 }
 
 /// Init context, loading information from environment variables
@@ -63,10 +51,6 @@ pub fn load_context() -> Result(#(Context, String), ContextError) {
   }
 
   use secret_key <- result.try(get("FUC_SECRET_KEY"))
-
-  use id <- result.try(get("FUC_OAUTH_CLIENT_ID"))
-  use secret <- result.try(get("FUC_OAUTH_CLIENT_SECRET"))
-  let oauth_client = OAuthClient(id, secret)
 
   let port = case get("FUC_PORT") {
     Ok(port_str) ->
@@ -115,17 +99,6 @@ pub fn load_context() -> Result(#(Context, String), ContextError) {
 
   // There is no need for the secret key to be in the context so we pass it
   // separately
-  #(
-    Context(
-      oauth_client:,
-      address:,
-      port:,
-      database_connection:,
-      ao3_label:,
-      rate_limiter: process.new_name("rate_limiter"),
-      maw: process.new_name("maw"),
-    ),
-    secret_key,
-  )
+  #(Context(address:, port:, database_connection:, ao3_label:), secret_key)
   |> Ok
 }

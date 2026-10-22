@@ -1,6 +1,4 @@
 import fuc/database/emails
-import fuc/database/oauth/state
-import fuc/database/oauth/tokens
 import fuc/database/update
 import fuc/database/works
 import gleam/dynamic/decode
@@ -15,8 +13,6 @@ import wisp
 pub fn create_database(conn: Connection) -> Result(Connection, Nil) {
   use conn <- pragma_set(conn, "foreign_keys", "on", 1, decode.int)
   // use conn <- pragma_set(conn, "journal_mode", "wal", "wal")
-  use conn <- result.try(tokens.create_table(conn))
-  use conn <- result.try(state.create_table(conn))
   use conn <- result.try(emails.create_table(conn))
   use conn <- result.try(works.create_table(conn))
   use conn <- result.try(update.create_table(conn))

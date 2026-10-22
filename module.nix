@@ -24,7 +24,6 @@
         Path to credentials file, in .env style format.
 
         Must contain:
-        - `FUC_OAUTH_CLIENT_ID` and `FUC_OAUTH_CLIENT_SECRET` for Gmail API Oauth.
         - `FUC_SECRET_KEY`: a random string of at least 64 bytes used for cookie signing.
         - `FUC_AO3_LABEL`: ID of gmail label marking emails to process.
 
