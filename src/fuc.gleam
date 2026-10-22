@@ -142,6 +142,7 @@ fn work_to_list_item(work: WorkWithUpdateCount) -> String {
 // Or just handle it on the frontend
 fn generate_work_list(ctx: Context) -> StringTree {
   case unified.select_works_with_updates(ctx.database_connection) {
+    Ok([]) -> "<p>No works found</p>" |> string_tree.from_string
     Ok(works) -> list.map(works, work_to_list_item) |> string_tree.from_strings
     Error(e) -> {
       wisp.log_error("Error generating work list: " <> string.inspect(e))
