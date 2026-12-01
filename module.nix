@@ -18,16 +18,6 @@
       example = 8000;
       default = 8192;
     };
-    credentialsFile = lib.mkOption {
-      type = lib.types.path;
-      description = ''
-        Path to credentials file, in .env style format.
-
-        This is read by systemd so it needs to be readable by root, but not by the `fuc`
-        user (which is dynamic anyway).
-      '';
-      example = "/etc/fuc/creds.env";
-    };
     package = lib.mkOption {
       type = lib.types.package;
       default = pkgs.beamMinimalPackages.callPackage ./package.nix { };
@@ -79,7 +69,6 @@
             DynamicUser = true;
             CapabilityBoundingSet = "";
             StateDirectory = "fuc";
-            LoadCredential = "fuc.env:${cfg.credentialsFile}";
           };
 
           environment = {
