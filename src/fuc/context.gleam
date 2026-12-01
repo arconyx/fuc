@@ -26,14 +26,8 @@ pub type ContextError {
 /// Use the public facing domain and port as exposed by your reverse proxy
 /// `port` this process should listen on. May differ from the port included in the address
 /// `database_path` points to an sqlite3 database
-/// `ao3_label` is the id of the gmail label used to flag relevant emails
 pub type Context {
-  Context(
-    address: String,
-    port: Int,
-    database_connection: sqlight.Connection,
-    ao3_label: String,
-  )
+  Context(address: String, port: Int, database_connection: sqlight.Connection)
 }
 
 /// Init context, loading information from environment variables
@@ -95,10 +89,8 @@ pub fn load_context() -> Result(#(Context, String), ContextError) {
     |> result.replace_error(DatabaseError),
   )
 
-  use ao3_label <- result.try(get("FUC_AO3_LABEL"))
-
   // There is no need for the secret key to be in the context so we pass it
   // separately
-  #(Context(address:, port:, database_connection:, ao3_label:), secret_key)
+  #(Context(address:, port:, database_connection:), secret_key)
   |> Ok
 }

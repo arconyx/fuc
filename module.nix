@@ -25,7 +25,6 @@
 
         Must contain:
         - `FUC_SECRET_KEY`: a random string of at least 64 bytes used for cookie signing.
-        - `FUC_AO3_LABEL`: ID of gmail label marking emails to process.
 
         This is read by systemd so it needs to be readable by root, but not by the `fuc`
         user (which is dynamic anyway).
