@@ -3,14 +3,6 @@ import gleam/string
 import sqlight.{type Connection}
 import wisp
 
-/// General error type for database stuff
-pub type Error {
-  // For types that don't correspond to a database row, like PendingStateToken
-  NotARow
-  // Generic SQLite erros
-  SQLError(err: sqlight.Error)
-}
-
 /// Wrapper for creating a table from a list of columns
 /// Favour `without_rowid: False`
 /// https://www.sqlite.org/withoutrowid.html

@@ -1,15 +1,12 @@
 import cake/adapter/sqlite
 import cake/delete
-import cake/insert.{type InsertRow, type InsertValue}
 import cake/select
 import cake/where
 import fuc/database/internal
 import fuc/database/works
 import gleam/dynamic/decode
-import gleam/float
 import gleam/int
-import gleam/option.{type Option, None, Some}
-import gleam/result
+import gleam/option.{type Option}
 import gleam/string
 import gleam/time/timestamp.{type Timestamp}
 import sqlight.{type Connection, type Error}
@@ -22,16 +19,6 @@ pub const table_update = "updates"
 // We're going to ignore this distinction by setting the
 // title of a work update to a default value like "Work Created"
 // and setting the summary to None (since chapter summaries are optional)
-
-pub type PendingUpdate {
-  PendingUpdate(
-    work_id: Int,
-    chapter_id: Option(Int),
-    title: String,
-    summary: Option(String),
-    time: Timestamp,
-  )
-}
 
 pub type UpdateRow {
   UpdateRow(
@@ -61,24 +48,6 @@ pub fn create_table(conn: Connection) -> Result(Connection, Nil) {
   )
 }
 
-fn option_to_sql(op: Option(a), to_sql: fn(a) -> InsertValue) -> InsertValue {
-  case op {
-    Some(a) -> to_sql(a)
-    None -> insert.null()
-  }
-}
-
-fn update_to_sql(update: PendingUpdate) -> InsertRow {
-  [
-    update.work_id |> insert.int,
-    update.chapter_id |> option_to_sql(insert.int),
-    update.title |> insert.string,
-    update.summary |> option_to_sql(insert.string),
-    update.time |> timestamp.to_unix_seconds |> float.truncate |> insert.int,
-  ]
-  |> insert.row
-}
-
 fn update_from_sql() -> decode.Decoder(UpdateRow) {
   use id <- decode.field(0, decode.int)
   use work_id <- decode.field(1, decode.int)
@@ -95,22 +64,6 @@ fn update_from_sql() -> decode.Decoder(UpdateRow) {
     timestamp.from_unix_seconds(time),
   )
   |> decode.success
-}
-
-pub fn insert_updates(
-  updates: List(PendingUpdate),
-  conn: Connection,
-) -> Result(Nil, Error) {
-  insert.from_records(
-    table_update,
-    ["work_id", "chapter_id", "title", "summary", "time"],
-    updates,
-    update_to_sql,
-  )
-  |> insert.no_returning()
-  |> insert.to_query
-  |> sqlite.run_write_query(decode.dynamic, conn)
-  |> result.replace(Nil)
 }
 
 pub fn select_updates_for_work(

@@ -1,13 +1,10 @@
 import cake/adapter/sqlite
-import cake/insert.{type InsertRow, type InsertValue}
 import cake/select
-import cake/update
 import cake/where
 import fuc/database/internal
 import gleam/dynamic/decode
 import gleam/list
-import gleam/option.{type Option, None, Some}
-import gleam/result
+import gleam/option.{type Option}
 import sqlight.{type Connection, type Error}
 
 pub const table_work = "works"
@@ -52,29 +49,6 @@ pub fn create_table(conn: Connection) -> Result(Connection, Nil) {
 // outdated data from old emails but that's only a concern on initial sync.
 // Lets ignore it.
 
-/// Unwraps an option to an InsertValue that is null if the `op` is None
-fn option_to_sql(op: Option(a), to_sql: fn(a) -> InsertValue) -> InsertValue {
-  case op {
-    Some(a) -> to_sql(a)
-    None -> insert.null()
-  }
-}
-
-fn work_to_sql(work: Work) -> InsertRow {
-  [
-    work.id |> insert.int,
-    work.title |> insert.string,
-    work.authors |> insert.string,
-    work.chapters |> insert.string,
-    work.fandom |> insert.string,
-    work.rating |> insert.string,
-    work.warnings |> insert.string,
-    option_to_sql(work.series, insert.string),
-    option_to_sql(work.summary, insert.string),
-  ]
-  |> insert.row
-}
-
 fn work_from_sql() -> decode.Decoder(Work) {
   use id <- decode.field(0, decode.int)
   use title <- decode.field(1, decode.string)
@@ -87,38 +61,6 @@ fn work_from_sql() -> decode.Decoder(Work) {
   use summary <- decode.field(8, decode.optional(decode.string))
   Work(id, title, authors, chapters, fandom, rating, warnings, series, summary)
   |> decode.success
-}
-
-pub fn insert_works(works: List(Work), conn: Connection) -> Result(Nil, Error) {
-  works
-  |> insert.from_records(
-    table_work,
-    [
-      "id", "title", "authors", "chapters", "fandom", "rating", "warnings",
-      "series", "summary",
-    ],
-    _,
-    work_to_sql,
-  )
-  |> insert.on_columns_conflict_update(
-    ["id"],
-    where.none(),
-    update.new()
-      |> update.sets([
-        "title" |> update.set_expression("excluded.title"),
-        "authors" |> update.set_expression("excluded.authors"),
-        "chapters" |> update.set_expression("excluded.chapters"),
-        "fandom" |> update.set_expression("excluded.fandom"),
-        "rating" |> update.set_expression("excluded.rating"),
-        "warnings" |> update.set_expression("excluded.warnings"),
-        "series" |> update.set_expression("excluded.series"),
-        "summary" |> update.set_expression("excluded.summary"),
-      ]),
-  )
-  |> insert.no_returning
-  |> insert.to_query
-  |> sqlite.run_write_query(decode.dynamic, conn)
-  |> result.replace(Nil)
 }
 
 pub fn select_works(
