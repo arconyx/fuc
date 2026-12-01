@@ -1,5 +1,5 @@
+import envoy
 import fuc/database/database
-import fuc/env
 import gleam/int
 import gleam/result
 import gleam/string
@@ -12,11 +12,8 @@ import sqlight
 pub type ContextError {
   MissingVariable(key: String)
   ParsingError(key: String, value: String)
-  Impossible(wtf: String)
   DatabaseError
   SqlightError(err: sqlight.Error)
-  UnableToSetEnv
-  UnableToReadEnvFile
 }
 
 /// Context for server invocation
@@ -30,20 +27,18 @@ pub type Context {
   Context(address: String, port: Int, database_connection: sqlight.Connection)
 }
 
+/// Get environment variable
+fn get(key: String) -> Result(String, ContextError) {
+  case envoy.get(key) {
+    Ok(v) -> Ok(v)
+    Error(_) -> MissingVariable(key) |> Error
+  }
+}
+
 /// Init context, loading information from environment variables
 /// This calls create_database because it should be an error to have
 /// a context with an invalid database referenced.
 pub fn load_context() -> Result(Context, ContextError) {
-  // First load environment variables from systemd credentials, if present.
-  let env = env.load_env_from_systemd()
-
-  let get = fn(key) {
-    case env.get(env, key) {
-      Ok(v) -> Ok(v)
-      Error(_) -> MissingVariable(key) |> Error
-    }
-  }
-
   let port = case get("FUC_PORT") {
     Ok(port_str) ->
       case int.parse(port_str) {
