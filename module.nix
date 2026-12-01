@@ -23,9 +23,6 @@
       description = ''
         Path to credentials file, in .env style format.
 
-        Must contain:
-        - `FUC_SECRET_KEY`: a random string of at least 64 bytes used for cookie signing.
-
         This is read by systemd so it needs to be readable by root, but not by the `fuc`
         user (which is dynamic anyway).
       '';

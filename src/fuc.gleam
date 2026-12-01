@@ -31,8 +31,12 @@ pub fn main() {
 
   let config = context.load_context()
 
+  // We don't use any cookies or anything else signed
+  // so this changing on restart is fine
+  let secret_key_base = wisp.random_string(64)
+
   case config {
-    Ok(#(ctx, secret_key_base)) -> {
+    Ok(ctx) -> {
       let server =
         route_request(_, ctx)
         |> wisp_mist.handler(secret_key_base)

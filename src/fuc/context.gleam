@@ -33,7 +33,7 @@ pub type Context {
 /// Init context, loading information from environment variables
 /// This calls create_database because it should be an error to have
 /// a context with an invalid database referenced.
-pub fn load_context() -> Result(#(Context, String), ContextError) {
+pub fn load_context() -> Result(Context, ContextError) {
   // First load environment variables from systemd credentials, if present.
   let env = env.load_env_from_systemd()
 
@@ -43,8 +43,6 @@ pub fn load_context() -> Result(#(Context, String), ContextError) {
       Error(_) -> MissingVariable(key) |> Error
     }
   }
-
-  use secret_key <- result.try(get("FUC_SECRET_KEY"))
 
   let port = case get("FUC_PORT") {
     Ok(port_str) ->
@@ -91,6 +89,6 @@ pub fn load_context() -> Result(#(Context, String), ContextError) {
 
   // There is no need for the secret key to be in the context so we pass it
   // separately
-  #(Context(address:, port:, database_connection:), secret_key)
+  Context(address:, port:, database_connection:)
   |> Ok
 }
