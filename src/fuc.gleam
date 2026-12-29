@@ -130,6 +130,14 @@ fn route_request(req: Request, ctx: Context) -> Response {
 
 // ////////// ENDPOINTS ////////////////////////
 
+fn page(body: StringTree) -> StringTree {
+  string_tree.from_string(
+    "<!DOCTYPE html><html><head><meta name=\"viewport\" content=\"width=device-width\"/></head><body>",
+  )
+  |> string_tree.append_tree(body)
+  |> string_tree.append("</body></html>")
+}
+
 fn work_to_list_item(work: WorkWithUpdateCount) -> String {
   "<p><a href='/work/"
   <> int.to_string(work.id)
@@ -161,6 +169,7 @@ fn home_page(req: Request, ctx: Context) -> Response {
 
   let body =
     generate_work_list(ctx)
+    |> page
     |> string_tree.to_string()
 
   wisp.ok()
@@ -265,6 +274,7 @@ fn work_page(req: Request, ctx: Context, id: String) -> Response {
                     ..list.map(updates, update_to_html)
                   ]),
                 )
+                |> page
                 |> string_tree.to_string()
 
               wisp.ok()
